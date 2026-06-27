@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #02a95c;
+  --brand-dark: #017f45;
+  --brand-soft: #e8f7ef;
+  --ink-900: #0b1220;
+  --ink-700: #1f2937;
+  --ink-500: #374151;
+  --bg: #f7f9fa;
+  --surface: #ffffff;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--ink-700);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+.font-display {
+  font-family: "Cabinet Grotesk", "Inter", sans-serif;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.font-display-medium {
+  font-family: "Cabinet Grotesk", "Inter", sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: #02a95c;
+  color: #fff;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Mosaic tile shimmer for empty tiles */
+.tile-empty {
+  background: linear-gradient(
+    110deg,
+    #eef2f3 8%,
+    #f5f7f8 18%,
+    #eef2f3 33%
+  );
+  background-size: 200% 100%;
+  animation: tile-shimmer 4s ease-in-out infinite;
+}
+
+@keyframes tile-shimmer {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Custom focus ring */
+.focus-ring:focus-visible {
+  outline: 2px solid #02a95c;
+  outline-offset: 2px;
+}
