@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/eleaid
+    username: ${DB_USERNAME:eleaid}
+    password: ${DB_PASSWORD:eleaid}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+eleaid:
+  share-base-url: ${SHARE_BASE_URL:https://eleaid.in/s}
+  # AES-256 key for donor phone encryption — 32 chars, set via env in production
+  phone-encryption-key: ${PHONE_ENCRYPTION_KEY:eleaid-dev-key-32chars-here!!!!!}
+
+scheduling:
+  stale-payment-cron: "0 */30 * * * *"      # every 30 min — cleanup PENDING payments
+  daily-digest-cron:  "0 0 20 * * *"         # every day 8 PM
+  deadline-reminder-cron: "0 0 9 * * *"      # every day 9 AM — check upcoming deadlines
