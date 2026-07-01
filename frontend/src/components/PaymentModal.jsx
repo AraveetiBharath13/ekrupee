@@ -46,6 +46,33 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
         image: campaign.portrait_url,
         theme: { color: "#02A95C" },
         notes: { campaign_id: campaign.id, receipt: order.receipt },
+        // Enable UPI explicitly + prioritize it in the checkout UI
+        method: {
+          upi: true,
+          card: true,
+          netbanking: true,
+          wallet: true,
+          emi: false,
+          paylater: false,
+        },
+        config: {
+          display: {
+            blocks: {
+              upi_block: {
+                name: "Pay via UPI",
+                instruments: [{ method: "upi" }],
+              },
+            },
+            sequence: ["block.upi_block"],
+            preferences: { show_default_blocks: true },
+          },
+        },
+        // Prefill contact/email to skip Razorpay's contact-details gate
+        prefill: {
+          name: "Guardian",
+          email: "guardian@ekrupee.in",
+          contact: "9999999999",
+        },
         modal: {
           ondismiss: () => {
             setStep("intro");
