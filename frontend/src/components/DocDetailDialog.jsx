@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShieldCheck, Lock, Stethoscope, Receipt, FileCheck, BadgeCheck, Hospital } from "lucide-react";
+import { X, ShieldCheck, Lock, Stethoscope, Receipt, FileCheck } from "lucide-react";
 
 const CONTENT = {
   diagnosis: {
