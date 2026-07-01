@@ -273,13 +273,25 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
                 </div>
               </div>
 
+              <div
+                className="mt-5 rounded-2xl bg-brand-green/10 border border-brand-green/25 p-3.5 flex items-start gap-2.5"
+                data-testid="share-ask-inline"
+              >
+                <div className="text-lg" aria-hidden>💚</div>
+                <div className="text-xs text-brand-green-ink leading-snug">
+                  <span className="font-semibold">Please share this on WhatsApp / Instagram.</span>{" "}
+                  Your ₹{amount} bought Aaravi 1 tile — one share can bring{" "}
+                  <span className="font-semibold">3 more</span>. It's the biggest help you can offer.
+                </div>
+              </div>
+
               <Button
                 onClick={finishAndShare}
                 size="lg"
-                className="w-full mt-5"
+                className="w-full mt-4"
                 data-testid="see-full-share-btn"
               >
-                See full share card
+                Share Aaravi's story
                 <Heart className="h-4 w-4" fill="currentColor" />
               </Button>
             </div>

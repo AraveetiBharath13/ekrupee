@@ -295,6 +295,23 @@ function ShareBar({ leafNo, onNext }) {
 
   return (
     <div className="p-4 md:p-6 max-w-[440px] mx-auto w-full space-y-4">
+      {/* The Ask — warm, honest, evidence-based nudge to share */}
+      <div
+        className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 border border-white/15 backdrop-blur-sm p-4 text-center"
+        data-testid="share-ask"
+      >
+        <div className="text-[10px] font-semibold tracking-[0.28em] uppercase text-spark mb-1.5">
+          One more favor
+        </div>
+        <div className="font-display text-[22px] leading-tight text-white">
+          Take 10 seconds — share Aaravi's story.
+        </div>
+        <div className="text-xs text-white/70 mt-1.5 leading-relaxed">
+          On average, one share brings <span className="text-white font-semibold">3.2 more tiles</span>.
+          Your friends might be the ones she remembers forever.
+        </div>
+      </div>
+
       {/* App icons grid */}
       <div className="grid grid-cols-5 gap-2" data-testid="share-app-icons">
         <ShareIconBtn onClick={shareWhatsApp} label="WhatsApp" testId="share-whatsapp-btn" bg="#25D366">
