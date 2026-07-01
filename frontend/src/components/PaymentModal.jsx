@@ -155,7 +155,7 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
                 campaign account.
               </p>
 
-              <div className="rounded-2xl bg-ink-50 p-4 flex items-center gap-3 mb-5">
+              <div className="rounded-2xl bg-ink-50 p-4 flex items-center gap-3 mb-3">
                 <div className="h-11 w-11 rounded-xl bg-brand-green-soft flex items-center justify-center">
                   <ShieldCheck className="h-5 w-5 text-brand-green-dark" />
                 </div>
@@ -164,6 +164,14 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
                   <div className="text-xs text-ink-400">
                     Razorpay never stores your UPI PIN or card details.
                   </div>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-brand-green-soft/50 border border-brand-green/15 p-3 flex items-center gap-2.5 mb-5" data-testid="no-spam-note">
+                <div className="text-lg" aria-hidden>🤝</div>
+                <div className="text-xs text-brand-green-ink leading-snug">
+                  <span className="font-semibold">We won't spam you.</span>{" "}
+                  No emails, no calls, no marketing — ever. Your details stay private.
                 </div>
               </div>
 
@@ -225,6 +233,10 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
                 data-testid="donor-name-input"
                 autoFocus
               />
+              <div className="mt-2 text-[11px] text-ink-400 flex items-center gap-1">
+                <ShieldCheck className="h-3 w-3 text-brand-green" />
+                Only a first name is shown publicly · we never share or email you.
+              </div>
 
               <div className="mt-5">
                 <div className="text-[11px] font-semibold tracking-[0.22em] uppercase text-ink-400 mb-2">

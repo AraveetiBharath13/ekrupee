@@ -1,28 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { FileCheck, Stethoscope, Receipt } from "lucide-react";
+import DocDetailDialog from "./DocDetailDialog";
 
 const DOCS = [
-  {
-    icon: Stethoscope,
-    title: "Medical Diagnosis",
-    sub: "Verified by Apollo Hospital",
-    blurred: true,
-  },
-  {
-    icon: Receipt,
-    title: "Treatment Estimate",
-    sub: "₹8.5L · 2.5 yrs chemotherapy",
-    blurred: true,
-  },
-  {
-    icon: FileCheck,
-    title: "Identity & Address",
-    sub: "Aadhaar + PAN matched",
-    blurred: true,
-  },
+  { icon: Stethoscope, title: "Medical Diagnosis", sub: "Verified by Apollo Hospital", kind: "diagnosis" },
+  { icon: Receipt, title: "Treatment Estimate", sub: "₹8.5L · 2.5 yrs chemotherapy", kind: "treatment" },
+  { icon: FileCheck, title: "Identity & Address", sub: "Aadhaar + PAN matched", kind: "identity" },
 ];
 
 export default function StoryAndDocs({ campaign }) {
+  const [openKind, setOpenKind] = useState(null);
   return (
     <section className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-10" data-testid="story-section">
       <div>
@@ -46,10 +33,12 @@ export default function StoryAndDocs({ campaign }) {
           Verified documents
         </div>
         {DOCS.map((d) => (
-          <div
-            key={d.title}
-            className="group rounded-2xl bg-white border border-ink-100 p-5 hover:border-brand-green/40 hover:shadow-soft transition-all cursor-pointer"
-            data-testid={`doc-${d.title.toLowerCase().replace(/\s+/g, "-")}`}
+          <button
+            type="button"
+            key={d.kind}
+            onClick={() => setOpenKind(d.kind)}
+            className="group w-full text-left rounded-2xl bg-white border border-ink-100 p-5 hover:border-brand-green/40 hover:shadow-soft transition-all cursor-pointer focus-ring"
+            data-testid={`doc-${d.kind}`}
           >
             <div className="flex items-center gap-3">
               <div className="h-11 w-11 rounded-xl bg-brand-green-soft flex items-center justify-center group-hover:bg-brand-green/15 transition">
@@ -63,9 +52,15 @@ export default function StoryAndDocs({ campaign }) {
                 View →
               </div>
             </div>
-          </div>
+          </button>
         ))}
       </div>
+
+      <DocDetailDialog
+        open={openKind !== null}
+        kind={openKind}
+        onClose={() => setOpenKind(null)}
+      />
     </section>
   );
 }
