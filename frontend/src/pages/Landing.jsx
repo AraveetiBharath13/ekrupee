@@ -8,72 +8,40 @@ import ActivityFeed from "../components/ActivityFeed";
 import TrustRow from "../components/TrustRow";
 import StoryAndDocs from "../components/StoryAndDocs";
 import StickyContributeBar from "../components/StickyContributeBar";
-import { api } from "../lib/api";
+import PaymentModal from "../components/PaymentModal";
+import { api, CAMPAIGN_SLUG } from "../lib/api";
 
 export default function Landing() {
   const [campaign, setCampaign] = useState(null);
   const [supporters, setSupporters] = useState([]);
   const [activity, setActivity] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [modalAmount, setModalAmount] = useState(null);
   const navigate = useNavigate();
 
+  async function refreshAll() {
+    const [c, s, a] = await Promise.all([
+      api.getCampaign(),
+      api.getSupporters(CAMPAIGN_SLUG, 3000),
+      api.getActivity(CAMPAIGN_SLUG, 15),
+    ]);
+    setCampaign(c);
+    setSupporters(s);
+    setActivity(a);
+  }
+
   useEffect(() => {
-    (async () => {
-      try {
-        const [c, s, a] = await Promise.all([
-          api.getCampaign(),
-          api.getSupporters(2500),
-          api.getActivity(15),
-        ]);
-        setCampaign(c);
-        setSupporters(s);
-        setActivity(a);
-      } catch (e) {
-        toast.error("Could not load campaign");
-      }
-    })();
+    refreshAll().catch(() => toast.error("Could not load campaign"));
   }, []);
 
-  async function handleDonate(amount) {
-    setLoading(true);
-    try {
-      // ============================================================
-      // !!! UPI BANK-TO-BANK PAYMENT INTEGRATION — COMMENTED OUT !!!
-      // ============================================================
-      // const upiIntent =
-      //   `upi://pay?pa=${campaign.seeker_vpa}` +
-      //   `&pn=EkRupee-${campaign.patient_name}` +
-      //   `&am=${amount}` +
-      //   `&cu=INR` +
-      //   `&tn=EkRupee+leaf+${Date.now()}`;
-      // window.location.href = upiIntent;
-      // return; // wait for webhook confirmation before showing share card
-      // ============================================================
+  function handleDonate(amount) {
+    setModalAmount(amount);
+  }
 
-      const res = await api.donate({ amount });
-      // refresh data
-      const [s, a] = await Promise.all([api.getSupporters(2500), api.getActivity(15)]);
-      setSupporters(s);
-      setActivity(a);
-      setCampaign((c) => ({
-        ...c,
-        raised_amount: c.raised_amount + amount,
-        supporter_count: c.supporter_count + 1,
-      }));
-      toast.success(`Tile #${res.leaf_number} added!`, {
-        description: "Take your share card to spread the movement.",
-        action: {
-          label: "Share",
-          onClick: () => navigate(`/share/${res.leaf_number}`),
-        },
-      });
-      // auto-route to share card
-      setTimeout(() => navigate(`/share/${res.leaf_number}`), 700);
-    } catch (e) {
-      toast.error("Could not add your tile. Try again.");
-    } finally {
-      setLoading(false);
-    }
+  function handlePaymentComplete(res) {
+    setModalAmount(null);
+    toast.success(`Tile #${res.leaf_number} added!`);
+    refreshAll();
+    navigate(`/share/${res.leaf_number}`);
   }
 
   if (!campaign) {
@@ -89,23 +57,20 @@ export default function Landing() {
 
   return (
     <main className="min-h-screen bg-ink-50 pb-40" data-testid="landing-page">
-      {/* Nav */}
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-ink-50/80 border-b border-ink-100">
         <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="relative h-8 w-8 rounded-xl bg-gradient-to-br from-brand-green to-brand-green-dark grid place-items-center">
               <span className="text-white font-display-medium text-sm">₹</span>
             </div>
-            <div className="font-display-medium text-xl text-ink-900 tracking-tight">
-              EkRupee
-            </div>
+            <div className="font-display-medium text-xl text-ink-900 tracking-tight">EkRupee</div>
           </div>
           <button
-            onClick={() => navigate("/dashboard")}
+            onClick={() => navigate("/admin")}
             className="text-sm text-ink-500 hover:text-ink-900 transition"
-            data-testid="nav-dashboard"
+            data-testid="nav-admin"
           >
-            For campaign owners →
+            Admin →
           </button>
         </div>
       </header>
@@ -113,8 +78,10 @@ export default function Landing() {
       <div className="max-w-7xl mx-auto px-5 md:px-8">
         <Hero
           campaign={campaign}
-          onAddTile={() => document.getElementById("contribute")?.scrollIntoView({ behavior: "smooth" })}
-          onShare={() => navigate("/share/0")}
+          onAddTile={() =>
+            document.getElementById("contribute")?.scrollIntoView({ behavior: "smooth" })
+          }
+          onShare={() => navigate(`/share/${campaign.supporter_count}`)}
         />
 
         <div className="my-12">
@@ -133,8 +100,16 @@ export default function Landing() {
 
       <StickyContributeBar
         onDonate={handleDonate}
-        loading={loading}
+        loading={false}
         supporterCount={campaign.supporter_count}
+      />
+
+      <PaymentModal
+        open={modalAmount !== null}
+        amount={modalAmount}
+        campaign={campaign}
+        onClose={() => setModalAmount(null)}
+        onComplete={handlePaymentComplete}
       />
     </main>
   );

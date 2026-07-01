@@ -1,56 +1,87 @@
 # EkRupee — PRD & Build Log
 
 ## Original Problem
-Build a world-class crowdfunding frontend for **EkRupee** — a viral micro-donation platform for Indian medical/patient fundraisers. Reimagines medical fundraising as a community movement, not a transaction. Started as ₹1/₹2 micro-donations with WhatsApp virality. Existing repo had only a Java Spring Boot backend.
+Build a world-class crowdfunding platform for **EkRupee** — viral ₹1 micro-donations for Indian medical fundraisers, reimagined as a community movement (not a transaction). Started as a rebuild of an existing Java Spring Boot repo; frontend + FastAPI + MongoDB stack now runs the workspace, Java code preserved in `/app/backend/java_legacy/` for the user's future migration.
 
 ## Architecture
-- **Frontend**: React 18 + React Router 6 + Tailwind CSS + Framer Motion + lucide-react + sonner toasts. Cabinet Grotesk Light display font + Inter body. GoFundMe-inspired green palette (#02A95C primary).
-- **Backend**: Python FastAPI (mock data) at `/app/backend/server.py`. Mongo configured but not yet used. Java Spring Boot legacy code preserved at `/app/backend/java_legacy/`.
-- **Payment**: UPI direct bank-to-bank intent (`upi://pay?pa=...`) — **scaffolded but COMMENTED OUT** in both backend `server.py` (`donate` endpoint) and frontend `Landing.jsx` (`handleDonate`).
+- **Frontend**: React 18 + React Router 6 + Tailwind + Framer Motion + lucide-react + sonner + axios. Cabinet Grotesk Light display + Inter body. GoFundMe-inspired green palette (#02A95C).
+- **Backend**: FastAPI + Motor (async MongoDB). Modular files: `server.py`, `routes.py`, `db.py`, `auth.py`, `models.py`, `razorpay_client.py`, `seed.py`.
+- **Payments**: **Razorpay Standard Checkout** (Test Mode, key `rzp_test_T8JD...`) — creates Order → opens Checkout.js → verifies signature client-side → webhook confirms authoritatively.
+- **Auth**: **Emergent-managed Google Auth** for admins only. Donors need NO auth.
+- **DB**: MongoDB collections — `users`, `user_sessions`, `campaigns`, `supporters`, `donations`. Indexes: unique slug, unique tile per campaign, TTL on session expiry.
 
 ## User Personas
-- **Donor / Guardian**: lands on campaign, sees mosaic of thousands of supporters, FOMO → adds ₹1+ tile → gets Spotify Wrapped–style share card → shares on WhatsApp.
-- **Campaign Owner**: views simplified dashboard reframing metrics as community growth (Wave / Movement / Storm stages).
-- **Admin** (future): create/verify campaigns.
+- **Donor / Guardian**: lands on `/`, no login, taps ₹1–₹100 or custom, opens Razorpay Checkout, pays via UPI/card/netbanking, gets a tile in the Hope Mosaic + Spotify-Wrapped share card.
+- **Campaign Owner Admin**: signs in via Google → creates campaign draft → sends for verification → dashboard reviews other admins' pending campaigns → approves/rejects.
+- **Root admin** (email in `ADMIN_EMAILS`): reviews all campaigns, verifies KYC/hospital docs.
 
-## Core Requirements (static)
-- Only 3–4 screens. Cool, premium UI.
-- Hope Mosaic structure (not tree) — 50×50 grid, every ₹1 = 1 tile, tap any tile to see supporter + referral chain.
-- Spotify Wrapped–style multi-slide vertical share card.
-- Clean GoFundMe-inspired green palette + Cabinet Grotesk Light.
-- UPI direct bank-to-bank flow (no Razorpay) — commented out for now.
+## Screens Shipped
+- `/` — Landing (Hero, Hope Mosaic 50×50, live activity, trust badges, story + verified docs, supporter wall, sticky contribute bar with amount chips)
+- `/share/:leafNo` — Spotify Wrapped–style multi-slide vertical share card
+- `/dashboard` — Campaign owner community-stage dashboard
+- `/admin/login` — Google sign-in
+- `/admin/callback` — OAuth session_id handler
+- `/admin` — Admin home with KPIs, pending queue, all campaigns
+- `/admin/new` — Campaign creation form
+- `/admin/review/:id` — Verification / approve-reject with document checks
 
-## What's Implemented (June 2026)
-- ✅ Landing page (`/`) — Hero, Hope Mosaic (50×50 = 2,500 interactive tiles), Live Activity feed, Trust badges, Story + verified docs, Sticky contribute bar with ₹1–100 chips + custom amount.
-- ✅ Hope Mosaic with **referral chain overlay** — tap a tile, see who they invited (yellow arrows) + who invited them.
-- ✅ Spotify Wrapped share flow (`/share/:leafNo`) — 4 vertical 9:16 slides with bold gradients, oversized numerals, QR card, WhatsApp share button.
-- ✅ Campaign Owner Dashboard (`/dashboard`) — community stages chips, key metrics, mini mosaic preview, recent supporter messages.
-- ✅ FastAPI mock backend with 847 seeded supporters + referral relationships.
-- ✅ All interactive elements have `data-testid` attributes.
+## Core Flows Working
+1. ✅ **Public donation via Razorpay** — donor taps chip → modal opens → Razorpay Order → Checkout.js → payment → signature verified → tile allocated → share card
+2. ✅ **Webhook idempotency** — `payment.captured` webhook safely re-runs finalize if client callback missed
+3. ✅ **Admin Google login** — via Emergent auth flow, session cookie set httponly+secure+samesite=none
+4. ✅ **Role gate** — non-allowlisted emails get role=donor, blocked from `/api/admin/*` with 403
+5. ✅ **Campaign lifecycle** — draft → pending_review → active → completed, unique slugs, review notes
+6. ✅ **Referral chain overlay** — tap a mosaic tile → yellow arrows to referrer & referred set
+7. ✅ **Auto seed** — server startup seeds Aaravi demo campaign + 847 supporters if DB empty
+
+## What's Implemented (Jan 2026)
+- Full Razorpay integration (order create, signature verification client + webhook, MongoDB txn state machine `created → verified/captured → finalized`)
+- Emergent Google Auth (session exchange, role assignment, cookie-based sessions, TTL cleanup)
+- MongoDB persistence with proper indexes
+- Admin dashboard (KPIs: pending review, active, total raised, guardians)
+- Campaign creation form + verification queue with 3-doc checklist
+- Public landing with Hope Mosaic, referral chain overlay, sticky contribute bar, Spotify Wrapped share cards
+- CORS configured for credentials (`allow_origin_regex=".*"` + `allow_credentials=True`)
+- Preview endpoint pinned in frontend `.env`
 
 ## Prioritized Backlog
-### P0 — Before launch
-- [ ] Wire **UPI bank-to-bank** payment (uncomment + implement: verified seeker VPA registry, txn ref generation, webhook listener for confirmation, idempotent settlement).
-- [ ] Persist data to MongoDB (currently in-memory mock).
-- [ ] Campaign creation flow + admin verification queue.
+### P0 — Before public launch
+- [ ] Register Razorpay Live Mode (add PAN + bank account) → switch keys in `.env`
+- [ ] Register webhook URL in Razorpay dashboard + verify signature works
+- [ ] Configure per-campaign settlement (Razorpay Route) so money lands in the seeker's bank
+- [ ] Buy domain (`ekrupee.in` recommended) + point at deployment
+- [ ] Rate limit `/api/donate/order` to prevent abuse
 
 ### P1 — Trust & growth
-- [ ] WhatsApp Business API integration for auto-share + milestone digests.
-- [ ] Referral attribution via share tokens in URL (`?ref=`).
-- [ ] Multi-campaign support + campaign listing page.
-- [ ] PWA + offline fallback.
+- [ ] NGO / Section 8 registration + 12A + 80G → enables Razorpay Donations product + auto tax receipts
+- [ ] WhatsApp Business API for milestone digests + auto-share
+- [ ] Referral attribution via `?ref=` share tokens (backend already stores `referred_by`)
+- [ ] Multi-campaign listing page at `/campaigns`
+- [ ] Server-side OG share-card image generation (Puppeteer or headless render)
 
-### P2 — Polish
-- [ ] Server-side render share card images (OG meta + downloadable PNG).
-- [ ] A/B test mosaic palettes.
-- [ ] Email receipts (SendGrid) + 80G tax receipt.
+### P2 — Polish & scale
+- [ ] Admin reconciliation view (Razorpay dashboard export vs our ledger)
+- [ ] Donor email receipts (SendGrid) — even without 80G
+- [ ] A/B test on hero copy, chip amounts, tile density
+- [ ] PWA + Push notifications for tile milestones
 
 ## Files of Note
-- `/app/backend/server.py` — FastAPI with mock data, UPI block commented at `donate()`
+- `/app/backend/routes.py` — all API endpoints (auth, campaigns, donations, admin, razorpay webhook)
+- `/app/backend/razorpay_client.py` — Razorpay SDK wrapper
+- `/app/backend/auth.py` — Emergent session exchange + role gate
+- `/app/backend/seed.py` — demo Aaravi campaign + 847 supporters
+- `/app/frontend/src/components/PaymentModal.jsx` — Razorpay Checkout invocation + name capture + share preview
 - `/app/frontend/src/components/HopeMosaic.jsx` — 50×50 grid + referral SVG overlay
-- `/app/frontend/src/pages/ShareWrapped.jsx` — Spotify Wrapped slides
-- `/app/frontend/src/pages/Landing.jsx` — UPI commented at `handleDonate()`
-- `/app/design_guidelines.json` — original design blueprint
+- `/app/frontend/src/pages/AdminHome.jsx` — admin dashboard
+- `/app/frontend/src/lib/auth.js` — Emergent OAuth + useAuth hook
+- `/app/memory/test_credentials.md` — test admin session seeding + Razorpay test VPAs
 
-## Test Credentials
-None — no authentication implemented yet.
+## User Choices Locked
+- Structure: **Hope Mosaic** (not tree) with referral chain overlay
+- Font: **Cabinet Grotesk Light** display
+- Palette: **GoFundMe-inspired green** (#02A95C)
+- Payment: **Razorpay Standard Checkout** (user reversed initial "no Razorpay" after understanding NPCI browser-callback limitation)
+- DB: **MongoDB** (platform-managed here; SQL-friendly schema for future Postgres migration)
+- Admin auth: **Emergent Google Auth**
+- Campaign creation: **Admin-only**
+- Website URL: Not yet purchased; using preview URL for Razorpay Test Mode
