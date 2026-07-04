@@ -31,9 +31,13 @@ export default function BrandMark({ size = 32, withWordmark = false, className =
           <stop offset="0%" stopColor="#016E3B" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#013A1F" stopOpacity="0.95" />
         </linearGradient>
-        {/* Subtle inner-glow so the ₹ looks embossed */}
-        <filter id="ek-rupee-emboss" x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="0.9" />
+        {/* Engrave-style drop shadow for the ₹ so it reads as pressed into the coin */}
+        <filter id="ek-rupee-engrave" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.4" />
+          <feOffset dx="0" dy="1.2" result="shadowOffset" />
+          <feFlood floodColor="#014A28" floodOpacity="0.65" />
+          <feComposite in2="shadowOffset" operator="in" />
+          <feComposite in="SourceGraphic" operator="over" />
         </filter>
       </defs>
 
@@ -61,12 +65,12 @@ export default function BrandMark({ size = 32, withWordmark = false, className =
            A 116 116 0 0 1 24 100
            A 116 116 0 0 1 100 24 Z"
         fill="none"
-        stroke="#F4EBD0"
+        stroke="#12CE7B"
         strokeWidth="1.6"
-        opacity="0.32"
+        opacity="0.45"
       />
 
-      {/* Rupee glyph — cream/aluminium tone so it reads like polished coin metal */}
+      {/* Rupee glyph — light emerald engraved onto the coin surface (same "metal", tonal variation only) */}
       <text
         x="100"
         y="102"
@@ -75,14 +79,15 @@ export default function BrandMark({ size = 32, withWordmark = false, className =
         fontFamily="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Roboto', 'Arial', sans-serif"
         fontWeight="800"
         fontSize="128"
-        fill="#F4EBD0"
+        fill="#4EE39E"
+        filter="url(#ek-rupee-engrave)"
         style={{ letterSpacing: "-0.02em" }}
       >
         ₹
       </text>
 
       {/* Very fine highlight streak, top-left — sells the "polished coin" feel */}
-      <ellipse cx="72" cy="52" rx="26" ry="10" fill="#F4EBD0" opacity="0.14" />
+      <ellipse cx="72" cy="52" rx="26" ry="10" fill="#B6F4D3" opacity="0.22" />
     </svg>
   );
 
