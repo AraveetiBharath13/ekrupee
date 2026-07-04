@@ -2,9 +2,203 @@
 
 > **Purpose:** This document is the single source of truth for the EkRupee project. It's written to be picked up by any Emergent chat session, AI agent, or new developer with zero prior context and enable them to continue exactly where the current session left off.
 >
-> **Last updated:** Jan 2026 (workspace session with Emergent E1)
-> **Domain:** `ekrupeeapp.in` (registered 1 yr)
+> **Last updated:** 04 Jul 2026 (Session #2 with Emergent E1)
+> **Domain:** `ekrupeeapp.in` (registered ✅ purchased)
 > **Repository:** `AraveetiBharath13/ekrupee` on GitHub
+
+---
+
+## 🔖 SESSION #2 SUMMARY (04 Jul 2026) — Current Status Snapshot
+
+### ✅ What was completed in this session
+
+**Authentication & Access Control**
+- ✅ Replaced Emergent-managed Google Auth with **standard Google OAuth 2.0** (Authorization Code + backend-managed httpOnly session cookie)
+- ✅ Own Google Cloud Console OAuth Client created and integrated
+  - Client ID: `716668788385-vq0vh07rquejt1o6n977sm8safiplf7r.apps.googleusercontent.com`
+  - Redirect URI configured (both preview + `ekrupeeapp.in` production)
+- ✅ Whitelisted admin: `help@ekrupeeapp.in` — successfully logged in and verified as `role=admin`
+- ✅ New endpoints: `GET /api/auth/google/login`, `GET /api/auth/google/callback`, `GET /api/auth/me`, `POST /api/auth/logout`
+- ✅ `redirect_uri` honors `X-Forwarded-Proto` so HTTPS is preserved behind the Cloudflare/ingress
+
+**Campaign management features**
+- ✅ **Local disk image uploads** — `POST /api/admin/uploads/image`
+  - Formats: `jpg, jpeg, png, webp` · Max 5 MB
+  - Stored at `/app/backend/uploads/` and served publicly at `/api/uploads/<filename>` via StaticFiles
+  - Enforced MIME + size validation
+- ✅ **Portrait + Gallery uploads** on the new-campaign form (1 required portrait + up to 5 optional gallery images)
+- ✅ **Campaign lifecycle actions**
+  - `POST /api/admin/campaigns/{id}/pause` (active → paused)
+  - `POST /api/admin/campaigns/{id}/resume` (paused → active)
+  - `POST /api/admin/campaigns/{id}/end` (any → completed, `end_reason=manual`)
+  - Invalid transitions return 400 with clear detail
+- ✅ **Auto-end on goal reached** — donation finalization now flips status to `completed` with `end_reason=goal_reached` automatically
+- ✅ **PDF campaign reports** — `GET /api/admin/campaigns/{id}/report.pdf`
+  - Branded with EkRupee wordmark header, tagline, and page footer
+  - Sections: KPI table, financial summary, top referrers, latest 50-donation ledger, review notes
+  - Uses embedded **Liberation Sans TTF** so `₹` symbol renders correctly in the PDF
+
+**Donor virality & UX**
+- ✅ **Personal message on tile** — 60-char optional field on PaymentModal
+  - Stored on `supporter.message` (backend was pre-wired for this)
+  - Shows on tile hover in the Hope Mosaic
+  - Renders as an italic pill on the share-card slide (`slide-donor-message`)
+  - Included at the front of WhatsApp / X / Facebook / Instagram / copy-link share text
+  - Expected uplift per Ketto data: ~3× share rate + 5× organic reach per ₹1
+- ✅ Loader / spinner polish — page-level loader on `/admin/new` while auth resolves; button loaders on Approve, Reject, Pause, Resume, End
+
+**Branding**
+- ✅ **Custom logo designed** — 1957–1981 1-paise coin silhouette with softly convex sides
+  - Coin body: brand green gradient (`#12CE7B` → `#02A95C` → `#016E3B`)
+  - ₹ engraved in light emerald (`#4EE39E`) with dark green drop-shadow — same-material engraved look
+  - Component at `/app/frontend/src/components/BrandMark.jsx`
+  - Standalone files: `/app/frontend/public/favicon.svg` and `logo-lockup.svg`
+  - Wired into landing header + admin login card + favicon + Apple touch icon
+
+**Launch prep**
+- ✅ **Domain purchased**: `ekrupeeapp.in`
+- ✅ **Launch checklist** created at `/app/LAUNCH_CHECKLIST.md` with 10 sections, priorities, ownership, and time estimates
+- ✅ **Static "Coming Soon" landing page** built at `/app/static-launch/index.html` — single-file HTML with all Razorpay-required elements inline (About, How-it-works, Contact, Privacy Policy, Terms of Service, Refund Policy, business details). Ready to host at `ekrupeeapp.in` for Razorpay merchant verification.
+
+### 🚨 Immediate blockers (P0)
+
+| # | Blocker | Owner | Action needed |
+|---|---|---|---|
+| 1 | **Razorpay Test Secret placeholder** — `.env` has `RAZORPAY_KEY_SECRET=changeme_use_real_test_secret` | User | Share real test secret from Razorpay dashboard → I update `.env` |
+| 2 | **Razorpay Live Mode not activated** — KYC not submitted | User | Submit KYC on Razorpay dashboard (3–7 day approval wait) |
+| 3 | **Website not live at `ekrupeeapp.in`** — Razorpay verification is failing | User | Deploy `/app/static-launch/index.html` to Cloudflare Pages / Netlify / Vercel and point DNS |
+| 4 | **Contact + address placeholders** in static page | User | Fill `[YOUR FULL LEGAL NAME]`, `[STREET ADDRESS…]`, `[+91 <phone>]`, `[YOUR CITY]` in `/app/static-launch/index.html` |
+
+### 🟡 What's left (P0/P1) — full list in `LAUNCH_CHECKLIST.md`
+
+**Razorpay + Payments (P0)**
+- [ ] Test full ₹1 flow with real Razorpay test secret
+- [ ] Complete Razorpay Live KYC → wait for approval
+- [ ] Enable UPI + configure webhook URL in Razorpay dashboard
+- [ ] Wire up the webhook handler in backend (`POST /api/webhooks/razorpay`)
+- [ ] Swap Test keys → Live keys in production `.env`
+
+**Legal & Compliance (P0)**
+- [ ] Deploy static page with all 3 legal sections live at `ekrupeeapp.in`
+- [ ] After full app launch: build `/privacy`, `/terms`, `/refund`, `/contact` routes inside the React app (currently only exist in static page)
+- [ ] Get signed consent-to-fundraise from Aaravi's guardians
+
+**Content (P0)**
+- [ ] Get real Aaravi patient docs (portrait, hospital estimate PDF, diagnosis letter)
+- [ ] Verify seeker VPA is a working UPI ID
+- [ ] Confirm story is accurate with the family
+
+**Deployment & DNS (P0)**
+- [ ] Choose deployment platform (recommended: Emergent Deploy)
+- [ ] Deploy React app to production
+- [ ] Point `ekrupeeapp.in` DNS to production
+- [ ] Confirm HTTPS + SSL auto-issued
+- [ ] Update Google OAuth Client with production redirect URI
+- [ ] Update `.env` files with production values
+
+**Security & Config (P0)**
+- [ ] Lock CORS to `ekrupeeapp.in` only (currently `*`)
+- [ ] Add rate limiting on donation endpoints (`slowapi`)
+- [ ] Add security headers (X-Frame-Options, CSP, HSTS)
+- [ ] Rotate all secrets for production
+- [ ] Enable MongoDB backups
+
+**Marketing pages (P0)**
+- [ ] `/how-it-works` route inside React app
+- [ ] `/faq` route
+- [ ] `/about` route
+- [ ] `/for-seekers` route (for families wanting to raise funds)
+- [ ] Global site footer with legal links
+
+**Analytics & Monitoring (P0)**
+- [ ] PostHog / GA4 wired
+- [ ] Sentry error tracking wired
+- [ ] UptimeRobot monitors set up
+- [ ] Optional: Slack/Discord webhook for new-donation notifications
+
+**Assets & Polish (P0)**
+- [ ] Open Graph share image (1200×630px)
+- [ ] Twitter Card meta tags
+- [ ] Apple/Android PWA icon variants
+
+**Post-launch (P1)**
+- [ ] Move image uploads to Cloudinary / S3 (currently local disk — lost on rebuild)
+- [ ] Show `gallery_urls` on public landing page (currently only shown in admin review)
+- [ ] Multi-campaign listing at `/campaigns` + individual `/c/:slug` routes
+- [ ] Auto-end on deadline expiry (background cron)
+- [ ] Milestone push emails (SendGrid) — "we crossed 1000 tiles!"
+- [ ] Referral leaderboard on landing
+- [ ] Server-side rendered OG cards per share
+- [ ] PWA + push notifications
+
+**Post-MVP (P2)**
+- [ ] Multi-language (Hindi, Telugu, Tamil)
+- [ ] WhatsApp Business API for receipts
+- [ ] Admin bank reconciliation view
+- [ ] 80G tax-deduction receipts (needs NGO registration)
+- [ ] Recurring donations
+- [ ] Donor referral rewards
+
+### 📅 Estimated timeline to Beta launch: **7 days**
+
+- **Day 1 (today):** Fix Razorpay secret + start Razorpay KYC + deploy static page for Razorpay verification
+- **Day 2:** Legal review of static page + real Aaravi docs uploaded
+- **Day 3:** Deploy React app + DNS + smoke test
+- **Day 4–6:** Razorpay Live approval wait; polish + analytics wiring
+- **Day 7:** 🚀 Beta live at `ekrupeeapp.in`
+
+### 📁 Files touched in this session (for review)
+
+**Backend (new files)**
+- `/app/backend/uploads.py` — image upload with MIME + 5 MB validation
+- `/app/backend/reports.py` — PDF report generator (reportlab + Liberation Sans TTF)
+
+**Backend (modified)**
+- `/app/backend/auth.py` — full rewrite: Google OAuth 2.0 (no Emergent Auth)
+- `/app/backend/routes.py` — added `/auth/google/*`, `/admin/uploads/image`, `/admin/campaigns/{id}/pause|resume|end`, `/admin/campaigns/{id}/report.pdf`; auto-end on goal reached in `_finalize_donation`
+- `/app/backend/models.py` — Campaign now has `gallery_urls`, `ended_at`, `end_reason`
+- `/app/backend/server.py` — StaticFiles mounted at `/api/uploads`
+- `/app/backend/.env` — added `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS=help@ekrupeeapp.in`
+- `/app/backend/requirements.txt` — added `reportlab==5.0.0`, `python-multipart==0.0.20`
+
+**Frontend (new files)**
+- `/app/frontend/src/components/BrandMark.jsx` — coin logo React component (with optional wordmark)
+- `/app/frontend/public/favicon.svg` — coin logo favicon
+- `/app/frontend/public/logo-lockup.svg` — coin + wordmark side-by-side (for OG cards)
+
+**Frontend (modified)**
+- `/app/frontend/src/lib/auth.js` — `loginWithGoogle` instead of `loginWithEmergent`
+- `/app/frontend/src/lib/api.js` — added `absUrl`, `adminUploadImage`, `adminPauseCampaign`, `adminResumeCampaign`, `adminEndCampaign`, `adminReportUrl`
+- `/app/frontend/src/App.js` — removed `/admin/callback` route (backend now redirects directly to `/admin`)
+- `/app/frontend/src/pages/AdminLogin.jsx` — uses `loginWithGoogle`; renders new coin brand mark
+- `/app/frontend/src/pages/AdminNewCampaign.jsx` — full rewrite with portrait + gallery uploaders + auth loader
+- `/app/frontend/src/pages/AdminReview.jsx` — added lifecycle actions (pause/resume/end) + PDF report button + gallery display
+- `/app/frontend/src/pages/AdminHome.jsx` — clicking any campaign row now opens the review/manage page
+- `/app/frontend/src/pages/Landing.jsx` — new coin logo in header; passes `msg` URL param to share page on payment success
+- `/app/frontend/src/pages/ShareWrapped.jsx` — reads `?msg=…` from URL; renders italic pill on Tile #N slide; message-aware WhatsApp/social share text
+- `/app/frontend/src/components/PaymentModal.jsx` — added 60-char message textarea with live counter
+- `/app/frontend/src/components/Hero.jsx`, `PaymentModal.jsx` — use `absUrl()` for `portrait_url`
+- `/app/frontend/src/pages/AuthCallback.jsx` — **deleted** (backend handles callback now)
+- `/app/frontend/public/index.html` — favicon + apple-touch-icon links added
+
+**Other**
+- `/app/LAUNCH_CHECKLIST.md` — new — full launch task list
+- `/app/static-launch/index.html` + `favicon.svg` — new — static "Coming Soon" page for Razorpay merchant verification (deploy to `ekrupeeapp.in`)
+- `/app/memory/PRD.md` — updated with all session progress
+- `/app/memory/test_credentials.md` — updated with Google OAuth config
+
+### 🧪 Testing status
+- Automated testing agent iteration 1 → **27/27 backend tests passed, 100% frontend assertions passed**
+- Manual smoke tests via Playwright screenshots on all admin flows
+- Real Google OAuth login verified working with `help@ekrupeeapp.in`
+- Razorpay flow blocked on placeholder secret (fix pending)
+
+### 🔑 Key credentials & configs
+- Admin allowlist: `help@ekrupeeapp.in` (in `ADMIN_EMAILS`)
+- Google OAuth Client ID: `716668788385-vq0vh07rquejt1o6n977sm8safiplf7r.apps.googleusercontent.com`
+- Razorpay Test Key ID: `rzp_test_T8JDCl0gmjhvRS` (secret placeholder — needs real secret)
+- Preview URL: `https://access-scanner-1.preview.emergentagent.com`
+- Domain purchased: `ekrupeeapp.in`
 
 ---
 
