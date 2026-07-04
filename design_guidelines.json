@@ -1,0 +1,194 @@
+{
+  "theme_and_archetype": {
+    "theme": "light",
+    "archetype": "1_organic_and_earthy",
+    "emotion": "calm, warm, hopeful, premium, trustworthy, communal"
+  },
+  "design_goals": {
+    "polish": "Apple-level smooth interactions and precise optical alignment.",
+    "trust": "Stripe-level checkout inputs, clear microcopy, and document verification.",
+    "sophistication": "CRED-level tactile UI for the micro-amount chips and typography scales.",
+    "overall_feel": "A social movement center, not an e-commerce checkout. Uncluttered."
+  },
+  "typography": {
+    "font_families": {
+      "heading": "'Playfair Display', serif",
+      "body": "'Inter', sans-serif",
+      "numbers_display": "'Inter', sans-serif"
+    },
+    "scales": {
+      "h1": "text-5xl md:text-6xl+ tracking-tight leading-none font-medium",
+      "h2": "text-3xl md:text-4xl tracking-tight leading-tight font-medium",
+      "h3": "text-xl md:text-2xl leading-snug font-medium",
+      "body_lg": "text-lg leading-relaxed font-normal",
+      "body_base": "text-base leading-relaxed font-normal",
+      "body_sm": "text-sm leading-normal font-medium tracking-wide",
+      "overline": "text-xs tracking-[0.2em] uppercase font-semibold",
+      "wrapped_display": "text-[12vw] md:text-8xl tracking-tighter leading-none font-black"
+    }
+  },
+  "color_tokens": {
+    "background": {
+      "base": "#F9F6F0",
+      "surface": "#FFFFFF",
+      "surface_glass": "rgba(255, 255, 255, 0.75)"
+    },
+    "primary_moss": {
+      "50": "#EAF0EC",
+      "100": "#CBDCD2",
+      "500": "#4A705B",
+      "700": "#2C4C3B",
+      "900": "#1A3024"
+    },
+    "accent_leaf": {
+      "500": "#5C996B",
+      "DEFAULT": "#4A7C59"
+    },
+    "accent_earth": {
+      "500": "#C97049",
+      "DEFAULT": "#A75D3A"
+    },
+    "text_bark": {
+      "muted": "#8C8276",
+      "body": "#5C544D",
+      "heading": "#3E362E",
+      "dark": "#2A241E"
+    },
+    "gradients": {
+      "glass_overlay": "linear-gradient(180deg, rgba(249, 246, 240, 0) 0%, rgba(249, 246, 240, 0.9) 100%)",
+      "wrapped_slide_1": "linear-gradient(135deg, #2C4C3B 0%, #A75D3A 100%)",
+      "wrapped_slide_2": "linear-gradient(135deg, #F9F6F0 0%, #C97049 100%)",
+      "wrapped_slide_3": "linear-gradient(135deg, #3E362E 0%, #4A7C59 100%)",
+      "wrapped_slide_4": "linear-gradient(135deg, #A75D3A 0%, #1A3024 100%)"
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous spacing. Containers use generous padding to let typography breathe.",
+    "section_gap": "gap-24 md:gap-32",
+    "bento_padding": "p-6 md:p-10",
+    "border_radius": {
+      "sm": "rounded-lg",
+      "md": "rounded-2xl",
+      "lg": "rounded-[2rem]",
+      "full": "rounded-full"
+    },
+    "shadows": {
+      "glass": "shadow-[0_8px_32px_rgba(62,54,46,0.06)]",
+      "hover": "shadow-[0_16px_48px_rgba(62,54,46,0.12)]",
+      "button": "shadow-[0_4px_16px_rgba(44,76,59,0.2)]"
+    }
+  },
+  "motion_and_effects": {
+    "leaf_float": {
+      "animation": "y: [0, -4, 0]",
+      "transition": "duration: 3, repeat: Infinity, ease: 'easeInOut'"
+    },
+    "fade_in_up": {
+      "initial": "opacity: 0, y: 20",
+      "animate": "opacity: 1, y: 0",
+      "transition": "duration: 0.6, ease: [0.22, 1, 0.36, 1]"
+    },
+    "glass_blur": "backdrop-blur-2xl backdrop-saturate-150"
+  },
+  "screens": {
+    "CampaignLanding": {
+      "Hero": {
+        "layout": "Grid split (1 column mobile, 2 columns desktop).",
+        "elements": [
+          "Verified Badge (Overline style with check icon).",
+          "Emotional Headline (H1, text-bark-dark).",
+          "Patient Portrait Card (Soft glassmorphism, floating above background).",
+          "Metrics Row: Raised, Goal, Progress bar (earth/leaf colors).",
+          "CTAs: Primary 'Add Your Leaf', Secondary 'Share Tree'."
+        ]
+      },
+      "TheLivingHopeTree": {
+        "layout": "Full-width immersive section. Light moss background.",
+        "component_spec": {
+          "type": "Interactive SVG or Canvas wrapper.",
+          "interaction": "Tap/hover on leaves reveals tooltip bubble (Supporter Name, ₹ Amount, Time).",
+          "growth_stages": [
+            { "name": "Seed", "threshold": 0, "visual": "Small seedling, root focus." },
+            { "name": "Sprout", "threshold": 100, "visual": "Small stem, 10-20 distinct leaves." },
+            { "name": "Young Tree", "threshold": 500, "visual": "Branching starts, canopy forming." },
+            { "name": "Growing", "threshold": 2000, "visual": "Lush canopy, deeper greens." },
+            { "name": "Blooming", "threshold": 5000, "visual": "Floral accents added to leaves." },
+            { "name": "Forest Guardian", "threshold": 10000, "visual": "Massive Banyan-style roots, ethereal glowing leaves." }
+          ]
+        }
+      },
+      "LiveActivityTimeline": {
+        "layout": "Narrow column, list format.",
+        "elements": "Real-time feed of contributions. Each new entry fades in from top. Supporter initials + 'added a leaf' + amount."
+      },
+      "TheStoryAndTrust": {
+        "layout": "Bento-style grid. Story text on left, Trust cards on right.",
+        "elements": "Patient narrative, Verified Document cards (blur-on-hover or modal view), Trust Badges (Identity Verified, Hospital Verified)."
+      },
+      "SupporterWall": {
+        "layout": "Dense grid of micro-avatars or initials.",
+        "elements": "Shows the scale of the movement. Hundreds of tiny nodes."
+      },
+      "StickyContributeBar": {
+        "layout": "Fixed bottom, glassmorphic container (backdrop-blur-2xl, border-t border-white/20).",
+        "elements": "Micro-amount chips (₹1, ₹2, ₹5, ₹10, ₹50, ₹100), custom amount input field, 'Add My Leaf' primary button.",
+        "payment_logic": "Intent triggers UPI bank-to-bank direct transfer (code commented out for future implementation)."
+      }
+    },
+    "ShareCardFlow": {
+      "layout": "Vertical 9:16 mobile-first stories format. Hides navigation.",
+      "slides": [
+        {
+          "id": 1,
+          "theme": "gradient_slide_1",
+          "content": "Giant text 'You added leaf', super massive number '#2,847'. Dark mode text (white/cream)."
+        },
+        {
+          "id": 2,
+          "theme": "gradient_slide_2",
+          "content": "Campaign progress highlight. 'Because of you, we are at', massive '45%'."
+        },
+        {
+          "id": 3,
+          "theme": "gradient_slide_3",
+          "content": "Community size. 'You stand with', massive '2,846' 'other guardians'."
+        },
+        {
+          "id": 4,
+          "theme": "gradient_slide_4",
+          "content": "Summary card with QR code. 'Join the Hope Tree. Scan to add your leaf.'"
+        }
+      ]
+    },
+    "OwnerDashboard": {
+      "layout": "Minimalist admin view.",
+      "elements": [
+        "Simplified Hope Tree showing current stage.",
+        "Metrics framed as community: 'New Leaves Today', 'Total Guardians'.",
+        "Recent messages from supporters."
+      ]
+    }
+  },
+  "media_urls": {
+    "patient_portrait": [
+      {
+        "url": "https://images.unsplash.com/photo-1775949177343-21534be9af9b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwyfHxpbmRpYW4lMjBydXJhbCUyMHNtaWxlJTIwcG9ydHJhaXQlMjBob3BlZnVsfGVufDB8fHx8MTc4MjU2MTk4OXww&ixlib=rb-4.1.0&q=85",
+        "description": "A young girl wrapped in a teal blanket smiles.",
+        "category": "hero_patient_image"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1557296387-5358ad7997bb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBwb3J0cmFpdCUyMGZhY2UlMjBjbG9zZXVwfGVufDB8fHx8MTc4MjU2MTk5Nnww&ixlib=rb-4.1.0&q=85",
+        "description": "Hopeful woman's face.",
+        "category": "hero_patient_image_fallback"
+      }
+    ],
+    "botanical_textures": [
+      {
+        "url": "https://images.unsplash.com/photo-1598286565846-993596aa4af6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxiYW55YW4lMjB0cmVlJTIwbGVhZiUyMHN1bmxpZ2h0JTIwY2xvc2V1cHxlbnwwfHx8fDE3ODI1NjE5OTZ8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Banyan tree leaf sunlight closeup",
+        "category": "share_card_background_texture"
+      }
+    ]
+  },
+  "data_testid_guidance": "All interactive elements (buttons, chip selections, tree leaf nodes, form inputs) MUST include a 'data-testid' attribute using kebab-case role-based naming (e.g., 'add-leaf-button', 'amount-chip-50', 'tree-leaf-node')."
+}
