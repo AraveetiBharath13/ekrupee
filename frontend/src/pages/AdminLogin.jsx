@@ -1,8 +1,9 @@
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Lock, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "../components/ui/Button";
+import BrandMark from "../components/BrandMark";
 import { loginWithGoogle } from "../lib/auth";
 
 export default function AdminLogin() {
@@ -30,8 +31,8 @@ export default function AdminLogin() {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="bg-white rounded-[28px] shadow-soft border border-ink-100 p-10 w-full max-w-md"
       >
-        <div className="h-12 w-12 rounded-2xl bg-brand-green-soft flex items-center justify-center mb-6">
-          <Lock className="h-5 w-5 text-brand-green-dark" />
+        <div className="mb-6">
+          <BrandMark size={56} />
         </div>
 
         <div className="text-[11px] font-semibold tracking-[0.22em] uppercase text-brand-green-dark mb-2">

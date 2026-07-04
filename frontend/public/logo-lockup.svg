@@ -1,0 +1,19 @@
+<svg viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="g" cx="34%" cy="28%" r="90%">
+      <stop offset="0%" stop-color="#12CE7B"/>
+      <stop offset="55%" stop-color="#02A95C"/>
+      <stop offset="100%" stop-color="#016E3B"/>
+    </radialGradient>
+  </defs>
+  <!-- Coin -->
+  <g transform="translate(0,0)">
+    <path d="M 100 8 A 130 130 0 0 1 192 100 A 130 130 0 0 1 100 192 A 130 130 0 0 1 8 100 A 130 130 0 0 1 100 8 Z" fill="url(#g)" stroke="#013A1F" stroke-width="3"/>
+    <path d="M 100 24 A 116 116 0 0 1 176 100 A 116 116 0 0 1 100 176 A 116 116 0 0 1 24 100 A 116 116 0 0 1 100 24 Z" fill="none" stroke="#F4EBD0" stroke-width="1.6" opacity="0.32"/>
+    <text x="100" y="102" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Roboto, Arial, sans-serif" font-weight="800" font-size="128" fill="#F4EBD0" style="letter-spacing:-0.02em">₹</text>
+    <ellipse cx="72" cy="52" rx="26" ry="10" fill="#F4EBD0" opacity="0.14"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="220" y="118" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Roboto, Arial, sans-serif" font-weight="700" font-size="88" fill="#0B1220" style="letter-spacing:-0.03em">EkRupee</text>
+  <text x="222" y="152" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Roboto, Arial, sans-serif" font-weight="500" font-size="19" fill="#017F45" style="letter-spacing:0.22em">ONE RUPEE · ONE TILE</text>
+</svg>

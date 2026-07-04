@@ -9,6 +9,7 @@ import TrustRow from "../components/TrustRow";
 import StoryAndDocs from "../components/StoryAndDocs";
 import StickyContributeBar from "../components/StickyContributeBar";
 import PaymentModal from "../components/PaymentModal";
+import BrandMark from "../components/BrandMark";
 import { api, CAMPAIGN_SLUG } from "../lib/api";
 
 export default function Landing() {
@@ -60,10 +61,8 @@ export default function Landing() {
     <main className="min-h-screen bg-ink-50 pb-40" data-testid="landing-page">
       <header className="sticky top-0 z-30 backdrop-blur-xl bg-ink-50/80 border-b border-ink-100">
         <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="relative h-8 w-8 rounded-xl bg-gradient-to-br from-brand-green to-brand-green-dark grid place-items-center">
-              <span className="text-white font-display-medium text-sm">₹</span>
-            </div>
+          <div className="flex items-center gap-2.5" data-testid="brand-header">
+            <BrandMark size={34} />
             <div className="font-display-medium text-xl text-ink-900 tracking-tight">EkRupee</div>
           </div>
           <button
