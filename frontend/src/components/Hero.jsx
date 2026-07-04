@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { BadgeCheck, MapPin, Share2, Heart } from "lucide-react";
 import { Button } from "./ui/Button";
+import { absUrl } from "../lib/api";
 import { formatINR, formatNumber } from "../lib/utils";
 
 export default function Hero({ campaign, onAddTile, onShare }) {
@@ -117,7 +118,7 @@ export default function Hero({ campaign, onAddTile, onShare }) {
           <div className="absolute -inset-6 bg-gradient-to-tr from-brand-green/15 via-spark/10 to-transparent rounded-[3rem] blur-2xl" />
           <div className="relative rounded-[2rem] overflow-hidden border border-white shadow-[0_30px_80px_rgba(11,18,32,0.18)] aspect-[4/5] bg-ink-100">
             <img
-              src={campaign.portrait_url}
+              src={absUrl(campaign.portrait_url)}
               alt={campaign.patient_name}
               className="w-full h-full object-cover"
               data-testid="hero-portrait"

@@ -3,6 +3,7 @@ import axios from "axios";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+export const BACKEND_ROOT = BACKEND_URL;
 export const CAMPAIGN_SLUG = "ek_aaravi_2026";
 export const RAZORPAY_KEY_ID = process.env.REACT_APP_RAZORPAY_KEY_ID;
 
@@ -10,6 +11,15 @@ const client = axios.create({
   baseURL: API,
   withCredentials: true,
 });
+
+// Turn a stored relative URL like "/api/uploads/abc.jpg" into a fully-qualified URL.
+// Full URLs are returned unchanged.
+export function absUrl(u) {
+  if (!u) return u;
+  if (u.startsWith("http://") || u.startsWith("https://")) return u;
+  if (u.startsWith("/api/")) return `${BACKEND_URL}${u}`;
+  return u;
+}
 
 export const api = {
   getCampaign: (id = CAMPAIGN_SLUG) => client.get(`/campaigns/${id}`).then((r) => r.data),
@@ -36,4 +46,26 @@ export const api = {
   adminReview: (id, payload) =>
     client.post(`/admin/campaigns/${id}/review`, payload).then((r) => r.data),
   adminDonations: (id) => client.get(`/admin/donations/${id}`).then((r) => r.data),
+
+  // Lifecycle: pause / resume / end
+  adminPauseCampaign: (id, reason) =>
+    client.post(`/admin/campaigns/${id}/pause`, { reason }).then((r) => r.data),
+  adminResumeCampaign: (id) =>
+    client.post(`/admin/campaigns/${id}/resume`).then((r) => r.data),
+  adminEndCampaign: (id, reason) =>
+    client.post(`/admin/campaigns/${id}/end`, { reason }).then((r) => r.data),
+
+  // Image upload — multipart form
+  adminUploadImage: (file) => {
+    const form = new FormData();
+    form.append("file", file);
+    return client
+      .post(`/admin/uploads/image`, form, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((r) => r.data);
+  },
+
+  // Report — returns URL to open in new tab (browser handles Content-Disposition)
+  adminReportUrl: (id) => `${API}/admin/campaigns/${id}/report.pdf`,
 };

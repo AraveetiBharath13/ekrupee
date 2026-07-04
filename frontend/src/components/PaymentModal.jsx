@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, Loader2, Heart, Sparkles, ShieldCheck } from "lucide-react";
 import { Button } from "./ui/Button";
-import { api, RAZORPAY_KEY_ID } from "../lib/api";
+import { api, RAZORPAY_KEY_ID, absUrl } from "../lib/api";
 import { toast } from "sonner";
 import { formatNumber } from "../lib/utils";
 
@@ -43,7 +43,7 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
         name: `EkRupee · ${campaign.patient_name}`,
         description: `Tile for ${campaign.patient_name}'s Hope Mosaic`,
         order_id: order.order_id,
-        image: campaign.portrait_url,
+        image: absUrl(campaign.portrait_url),
         theme: { color: "#02A95C" },
         notes: { campaign_id: campaign.id, receipt: order.receipt },
         // Enable UPI explicitly + prioritize it in the checkout UI

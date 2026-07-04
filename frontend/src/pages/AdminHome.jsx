@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { useAuth, logout } from "../lib/auth";
-import { api } from "../lib/api";
+import { api, absUrl } from "../lib/api";
 import { formatINR, formatNumber } from "../lib/utils";
 
 const STATUS_STYLES = {
@@ -131,7 +131,7 @@ export default function AdminHome() {
                 No campaigns yet. Create your first one.
               </div>
             ) : (
-              campaigns.map((c) => <CampaignRow key={c.id} c={c} onOpen={() => window.open(`/`, "_blank")} />)
+              campaigns.map((c) => <CampaignRow key={c.id} c={c} onOpen={() => navigate(`/admin/review/${c.id}`)} />)
             )}
           </div>
         </section>
@@ -164,7 +164,7 @@ function KpiCard({ label, value, icon: Icon, tone }) {
 function CampaignRow({ c, onOpen }) {
   return (
     <div className="rounded-2xl bg-white border border-ink-100 p-4 flex flex-wrap items-center gap-4 hover:border-brand-green/30 transition" data-testid={`campaign-row-${c.id}`}>
-      <img src={c.portrait_url} alt="" className="h-14 w-14 rounded-xl object-cover bg-ink-100" />
+      <img src={absUrl(c.portrait_url)} alt="" className="h-14 w-14 rounded-xl object-cover bg-ink-100" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <div className="font-semibold text-ink-900 truncate">{c.title}</div>
@@ -184,7 +184,7 @@ function CampaignRow({ c, onOpen }) {
         onClick={onOpen}
         className="h-9 px-3 rounded-full bg-ink-900 text-white text-xs font-semibold hover:bg-ink-800 flex items-center gap-1"
       >
-        Review <ExternalLink className="h-3 w-3" />
+        {c.status === "pending_review" ? "Review" : "Manage"} <ExternalLink className="h-3 w-3" />
       </button>
     </div>
   );

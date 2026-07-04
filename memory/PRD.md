@@ -39,7 +39,52 @@ Build a world-class crowdfunding platform for **EkRupee** — viral ₹1 micro-d
 - MongoDB persistence with proper indexes
 - Admin dashboard (KPIs: pending review, active, total raised, guardians)
 
-## Jan 2026 — Auth switch: Emergent Auth → Google OAuth 2.0
+## Jan 2026 — Campaign management + reporting + local image uploads
+
+### Image uploads (local disk)
+- New endpoint: `POST /api/admin/uploads/image` — admin-only multipart upload
+- Formats: `jpg, jpeg, png, webp` · Max size: **5 MB** per image
+- Files land at `/app/backend/uploads/<uuid>.<ext>` and are served publicly at `/api/uploads/<filename>` via FastAPI StaticFiles (mounted in `server.py`)
+- New helper `absUrl()` in `frontend/src/lib/api.js` turns relative `/api/uploads/...` paths into fully-qualified URLs (frontend uses this everywhere it renders portrait/gallery images)
+- ⚠️ TODO(prod): Move to Cloudinary/S3 for durability across workspace rebuilds — added to backlog.
+
+### Campaign gallery
+- `Campaign.gallery_urls: List[str]` — up to 5 additional images per campaign (portrait_url is still the primary/main image)
+- Displayed as a hover-scaling grid on the admin review page (public landing gallery UI is a P1 backlog item)
+
+### Campaign lifecycle (pause / resume / end)
+- New admin endpoints:
+  - `POST /api/admin/campaigns/{id}/pause` (active → paused)
+  - `POST /api/admin/campaigns/{id}/resume` (paused → active)
+  - `POST /api/admin/campaigns/{id}/end` (active/paused → completed, `end_reason=manual`)
+- Auto-end: `_finalize_donation` now flips status to `completed` with `end_reason=goal_reached` when raised ≥ goal
+- Invalid state transitions return 400 with a clear error
+- Admin review UI (`AdminReview.jsx`) shows different action sets based on status:
+  - `pending_review` → 3-check verification + Approve/Reject
+  - `active` → Pause / End
+  - `paused` → Resume / End
+  - `completed` / `rejected` → read-only status pill
+- All statuses (including active/completed) can be opened for management from AdminHome (previously only pending campaigns were clickable)
+
+### PDF report generation
+- New endpoint: `GET /api/admin/campaigns/{id}/report.pdf` — admin-only, returns downloadable PDF
+- Generated with `reportlab==5.0.0` using an embedded Liberation Sans TTF so `₹` and other Unicode chars render correctly
+- Report sections:
+  1. Header bar with EkRupee wordmark + tagline + "CAMPAIGN REPORT" label
+  2. Campaign summary (patient, location, diagnosis, hospital, status, dates, end reason)
+  3. KPI table (Raised, Goal, Progress %, Guardians, Tiles filled / remaining)
+  4. Fundraising financials (attempts / successful / failed / abandoned / avg donation)
+  5. Top 10 referrers leaderboard
+  6. Donation ledger (latest 50 rows)
+  7. Review notes section
+  8. Footer with generated_at timestamp + page number + ekrupeeapp.in
+- Download button surfaced on `AdminReview.jsx` for every non-pending campaign
+
+### Model changes
+- Added to `Campaign`: `gallery_urls: List[str]`, `ended_at: datetime | None`, `end_reason: 'goal_reached' | 'deadline_passed' | 'manual' | None`
+- `_public_campaign()` now surfaces `gallery_urls`, `ended_at`, `end_reason`
+
+
 - Replaced Emergent-managed Google Auth with standard Google OAuth 2.0 Authorization Code flow.
 - Backend uses `httpx` to hit `https://oauth2.googleapis.com/token` + `https://www.googleapis.com/oauth2/v3/userinfo` directly (no `authlib` dependency needed, no session middleware needed — state is stored in a short-lived httpOnly cookie).
 - New endpoints: `GET /api/auth/google/login` (302 → Google) and `GET /api/auth/google/callback` (exchanges code, sets `session_token` cookie, redirects to `/admin`).
@@ -53,7 +98,29 @@ Build a world-class crowdfunding platform for **EkRupee** — viral ₹1 micro-d
 - CORS configured for credentials (`allow_origin_regex=".*"` + `allow_credentials=True`)
 - Preview endpoint pinned in frontend `.env`
 
-## Prioritized Backlog
+## Prioritized Backlog (updated Jan 2026)
+
+### P0 — Blockers for public launch (see PROJECT_STATUS.md §14 for full list)
+- Enable UPI in Razorpay dashboard, register Live keys + webhook URL
+- Lock CORS to `ekrupeeapp.in`, add rate limiting, security headers
+- Publish Privacy Policy / ToS / Refund pages
+- Deploy to production, point DNS
+
+### P1 — Product improvements
+- **Move image uploads to Cloudinary / S3** (currently local disk — files lost on workspace rebuild)
+- Show `gallery_urls` on the public landing page (currently only rendered in admin review)
+- Multi-campaign public listing at `/campaigns` + individual `/c/:slug` routes
+- Referral attribution via `?ref=<supporter_id>` in shared URLs
+- Downloadable PNG share card (html-to-image)
+- Auto-end on deadline (background cron / periodic check — currently only auto-ends on goal reached)
+- Admin bank reconciliation view (Razorpay settlements CSV import)
+
+### P2 — Polish
+- Server-side OG share-card PNG rendering
+- Donor email receipts via SendGrid
+- PWA + push notifications for tile milestones
+- WhatsApp Business API integration
+
 ### P0 — Before public launch
 - [ ] Register Razorpay Live Mode (add PAN + bank account) → switch keys in `.env`
 - [ ] Register webhook URL in Razorpay dashboard + verify signature works

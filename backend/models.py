@@ -1,6 +1,6 @@
 """Pydantic models for EkRupee."""
 from datetime import datetime
-from typing import Optional, Literal
+from typing import Optional, Literal, List
 from pydantic import BaseModel, Field
 
 
@@ -28,6 +28,7 @@ class CampaignCreate(BaseModel):
     hospital: str
     story: str
     portrait_url: str
+    gallery_urls: List[str] = Field(default_factory=list, description="Extra images shown on the campaign page")
     goal_amount: int
     deadline_days: int = 60
     seeker_vpa: str = Field(..., description="UPI VPA of the seeker bank account, e.g. seeker@upi")
@@ -48,6 +49,8 @@ class Campaign(CampaignCreate):
     reviewed_by: Optional[str] = None
     reviewed_at: Optional[datetime] = None
     review_notes: Optional[str] = None
+    ended_at: Optional[datetime] = None
+    end_reason: Optional[Literal["goal_reached", "deadline_passed", "manual"]] = None
 
 
 class CampaignReview(BaseModel):

@@ -6,13 +6,14 @@ import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Header, Request, Response
+from fastapi import APIRouter, Cookie, Depends, File, HTTPException, Header, Request, Response, UploadFile
 from pydantic import BaseModel
 
 import os
 import secrets
 
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
+import io
 
 import razorpay_client as rzp
 from auth import (
@@ -27,6 +28,8 @@ from auth import (
 )
 from db import campaigns, donations, sessions, supporters
 from models import CampaignCreate, CampaignReview
+from uploads import save_upload
+from reports import build_campaign_report_pdf
 
 
 router = APIRouter(prefix="/api")
@@ -62,11 +65,15 @@ def _public_supporter(s: dict) -> dict:
 def _public_campaign(c: dict) -> dict:
     keys = (
         "id slug title patient_name patient_age patient_location diagnosis "
-        "hospital story portrait_url goal_amount deadline_days seeker_vpa "
+        "hospital story portrait_url gallery_urls goal_amount deadline_days seeker_vpa "
         "seeker_account_name total_tiles status raised_amount supporter_count "
-        "verified_campaign verified_hospital verified_identity"
+        "verified_campaign verified_hospital verified_identity ended_at end_reason"
     ).split()
-    return {k: c.get(k) for k in keys}
+    out = {k: c.get(k) for k in keys}
+    # normalize gallery
+    if out.get("gallery_urls") is None:
+        out["gallery_urls"] = []
+    return out
 
 
 # ---------- Auth (Google OAuth 2.0) ----------
@@ -325,6 +332,23 @@ async def _finalize_donation(donation_doc: dict, donor_name: Optional[str]) -> d
         {"id": campaign_id},
         {"$inc": {"raised_amount": donation_doc["amount"], "supporter_count": 1}},
     )
+
+    # Auto-end when goal reached
+    c_after = await campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if (
+        c_after
+        and c_after.get("status") == "active"
+        and c_after.get("goal_amount")
+        and c_after.get("raised_amount", 0) >= c_after["goal_amount"]
+    ):
+        await campaigns.update_one(
+            {"id": campaign_id, "status": "active"},
+            {"$set": {
+                "status": "completed",
+                "ended_at": datetime.now(timezone.utc),
+                "end_reason": "goal_reached",
+            }},
+        )
     return supporter_doc
 
 
@@ -483,6 +507,8 @@ async def admin_create_campaign(payload: CampaignCreate, user: dict = Depends(ge
         "reviewed_by": None,
         "reviewed_at": None,
         "review_notes": None,
+        "ended_at": None,
+        "end_reason": None,
     })
     await campaigns.insert_one(doc)
     doc.pop("_id", None)
@@ -539,3 +565,123 @@ async def admin_donations(campaign_id: str, user: dict = Depends(get_current_use
         raise HTTPException(403, "Admin only")
     cursor = donations.find({"campaign_id": campaign_id}, {"_id": 0}).sort("created_at", -1)
     return [d async for d in cursor]
+
+
+# ---------- Admin: image uploads ----------
+@router.post("/admin/uploads/image")
+async def admin_upload_image(
+    file: UploadFile = File(...),
+    user: dict = Depends(get_current_user),
+):
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only")
+    result = await save_upload(file)
+    return result
+
+
+# ---------- Admin: campaign lifecycle (pause / resume / end) ----------
+class LifecycleRequest(BaseModel):
+    reason: Optional[str] = None
+
+
+@router.post("/admin/campaigns/{campaign_id}/pause")
+async def admin_pause_campaign(
+    campaign_id: str,
+    payload: LifecycleRequest,
+    user: dict = Depends(get_current_user),
+):
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only")
+    c = await campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not c:
+        raise HTTPException(404, "Campaign not found")
+    if c.get("status") not in {"active"}:
+        raise HTTPException(400, f"Cannot pause a campaign in status '{c.get('status')}'")
+    await campaigns.update_one(
+        {"id": campaign_id},
+        {"$set": {"status": "paused", "review_notes": payload.reason or c.get("review_notes")}},
+    )
+    return {"success": True, "status": "paused"}
+
+
+@router.post("/admin/campaigns/{campaign_id}/resume")
+async def admin_resume_campaign(
+    campaign_id: str,
+    user: dict = Depends(get_current_user),
+):
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only")
+    c = await campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not c:
+        raise HTTPException(404, "Campaign not found")
+    if c.get("status") != "paused":
+        raise HTTPException(400, f"Cannot resume a campaign in status '{c.get('status')}'")
+    await campaigns.update_one({"id": campaign_id}, {"$set": {"status": "active"}})
+    return {"success": True, "status": "active"}
+
+
+@router.post("/admin/campaigns/{campaign_id}/end")
+async def admin_end_campaign(
+    campaign_id: str,
+    payload: LifecycleRequest,
+    user: dict = Depends(get_current_user),
+):
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only")
+    c = await campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not c:
+        raise HTTPException(404, "Campaign not found")
+    if c.get("status") in {"completed", "rejected"}:
+        raise HTTPException(400, f"Campaign already {c.get('status')}")
+    await campaigns.update_one(
+        {"id": campaign_id},
+        {"$set": {
+            "status": "completed",
+            "ended_at": datetime.now(timezone.utc),
+            "end_reason": "manual",
+            "review_notes": payload.reason or c.get("review_notes"),
+        }},
+    )
+    return {"success": True, "status": "completed", "end_reason": "manual"}
+
+
+# ---------- Admin: PDF report ----------
+@router.get("/admin/campaigns/{campaign_id}/report.pdf")
+async def admin_campaign_report(
+    campaign_id: str,
+    user: dict = Depends(get_current_user),
+):
+    if user.get("role") != "admin":
+        raise HTTPException(403, "Admin only")
+    c = await campaigns.find_one({"id": campaign_id}, {"_id": 0})
+    if not c:
+        raise HTTPException(404, "Campaign not found")
+
+    # Latest 500 donations for the ledger + stats
+    donations_cursor = donations.find({"campaign_id": campaign_id}, {"_id": 0}).sort("created_at", -1).limit(500)
+    donations_list = [d async for d in donations_cursor]
+
+    # Top referrers: group supporters by referred_by
+    supporters_cursor = supporters.find({"campaign_id": campaign_id}, {"_id": 0})
+    refer_counts: dict[str, int] = {}
+    async for s in supporters_cursor:
+        rb = s.get("referred_by")
+        if rb:
+            refer_counts[rb] = refer_counts.get(rb, 0) + 1
+    top_referrers = []
+    for sid, count in sorted(refer_counts.items(), key=lambda x: -x[1])[:10]:
+        s = await supporters.find_one({"id": sid}, {"_id": 0})
+        if s:
+            top_referrers.append({
+                "name": s.get("name", "Anonymous"),
+                "amount": s.get("amount", 0),
+                "referrals": count,
+            })
+
+    pdf_bytes = build_campaign_report_pdf(c, donations_list, top_referrers)
+    filename = f"ekrupee-{c.get('slug', 'campaign')}-report.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
