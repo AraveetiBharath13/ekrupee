@@ -599,7 +599,7 @@ async def admin_pause_campaign(
         raise HTTPException(400, f"Cannot pause a campaign in status '{c.get('status')}'")
     await campaigns.update_one(
         {"id": campaign_id},
-        {"$set": {"status": "paused", "review_notes": payload.reason or c.get("review_notes")}},
+        {"$set": {"status": "paused", "lifecycle_notes": payload.reason or None}},
     )
     return {"success": True, "status": "paused"}
 
@@ -639,7 +639,7 @@ async def admin_end_campaign(
             "status": "completed",
             "ended_at": datetime.now(timezone.utc),
             "end_reason": "manual",
-            "review_notes": payload.reason or c.get("review_notes"),
+            "lifecycle_notes": payload.reason or None,
         }},
     )
     return {"success": True, "status": "completed", "end_reason": "manual"}

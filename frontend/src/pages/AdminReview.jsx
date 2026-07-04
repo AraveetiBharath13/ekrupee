@@ -56,13 +56,12 @@ export default function AdminReview() {
 
   async function lifecycle(kind) {
     if (!campaign) return;
-    const reason = kind === "end" || kind === "pause"
-      ? window.prompt(kind === "end" ? "Reason for ending? (optional)" : "Reason for pausing? (optional)")
-      : null;
-    if (reason === null && (kind === "end" || kind === "pause")) {
-      // user clicked cancel — do nothing
-      // (empty string means they pressed OK with no text, that's fine)
-      if (reason === null) return;
+    let reason = null;
+    if (kind === "end" || kind === "pause") {
+      reason = window.prompt(
+        kind === "end" ? "Reason for ending? (optional)" : "Reason for pausing? (optional)"
+      );
+      if (reason === null) return; // user cancelled the prompt
     }
     setBusy(true);
     try {
@@ -264,10 +263,11 @@ export default function AdminReview() {
                 <FileDown className="h-4 w-4" /> Download PDF report
               </Button>
             </div>
-            {(campaign.review_notes || campaign.ended_at) && (
+            {(campaign.review_notes || campaign.lifecycle_notes || campaign.ended_at) && (
               <div className="mt-5 text-xs text-ink-400 space-y-1">
                 {campaign.ended_at && <div>Ended: {new Date(campaign.ended_at).toLocaleString()}</div>}
-                {campaign.review_notes && <div>Notes: {campaign.review_notes}</div>}
+                {campaign.lifecycle_notes && <div>Lifecycle notes: {campaign.lifecycle_notes}</div>}
+                {campaign.review_notes && <div>Review notes: {campaign.review_notes}</div>}
               </div>
             )}
           </div>
