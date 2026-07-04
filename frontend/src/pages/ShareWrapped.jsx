@@ -206,7 +206,7 @@ export default function ShareWrapped() {
                         </div>
                       </div>
                       <div className="text-xs leading-tight text-white">
-                        <div className="font-semibold">ekrupee.in/aaravi</div>
+                        <div className="font-semibold">ekrupeeapp.in/aaravi</div>
                         <div className="opacity-70">Scan · Add a tile</div>
                       </div>
                     </div>
@@ -248,7 +248,7 @@ export default function ShareWrapped() {
 
 function ShareBar({ leafNo, onNext }) {
   const shareText = `I just added tile #${leafNo} to Aaravi's Hope Mosaic 🌱 Join me — ₹1 is enough.`;
-  const shareUrl = "https://ekrupee.in/aaravi";
+  const shareUrl = "https://ekrupeeapp.in/aaravi";
   const fullText = `${shareText} ${shareUrl}`;
 
   function openShare(url) {

@@ -30,7 +30,7 @@ async def seed_demo_if_empty():
     seeker_uid = f"user_{uuid.uuid4().hex[:12]}"
     await users.insert_one({
         "user_id": seeker_uid,
-        "email": "seeker-demo@ekrupee.in",
+        "email": "seeker-demo@ekrupeeapp.in",
         "name": "EkRupee Demo Seed",
         "role": "admin",
         "created_at": now,

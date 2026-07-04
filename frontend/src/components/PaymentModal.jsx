@@ -70,7 +70,7 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
         // Prefill contact/email to skip Razorpay's contact-details gate
         prefill: {
           name: "Guardian",
-          email: "guardian@ekrupee.in",
+          email: "guardian@ekrupeeapp.in",
           contact: "9999999999",
         },
         modal: {
