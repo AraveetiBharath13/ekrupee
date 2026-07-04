@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Share2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -76,6 +76,8 @@ const SLIDES = [
 
 export default function ShareWrapped() {
   const { leafNo } = useParams();
+  const [params] = useSearchParams();
+  const donorMessage = (params.get("msg") || "").slice(0, 60);
   const navigate = useNavigate();
   const [idx, setIdx] = useState(0);
   const [campaign, setCampaign] = useState(null);
@@ -192,6 +194,14 @@ export default function ShareWrapped() {
                     {slide.title(data)}
                   </div>
                   <div className="mt-5 text-lg opacity-85 max-w-[80%]">{slide.sub(data)}</div>
+                  {slide.id === "leaf" && donorMessage && (
+                    <div
+                      className="mt-4 inline-block px-4 py-2.5 rounded-2xl bg-white/12 backdrop-blur-sm border border-white/20 text-[15px] italic leading-snug max-w-[90%]"
+                      data-testid="slide-donor-message"
+                    >
+                      &ldquo;{donorMessage}&rdquo;
+                    </div>
+                  )}
                   {slide.cta && (
                     <div className="mt-6 inline-flex items-center gap-3 px-4 py-3 rounded-2xl bg-ink-900/80 backdrop-blur">
                       <div className="h-14 w-14 bg-white rounded-lg grid place-items-center">
@@ -241,13 +251,16 @@ export default function ShareWrapped() {
       </div>
 
       {/* Bottom controls */}
-      <ShareBar leafNo={data.leafNo} onNext={() => setIdx((i) => Math.min(SLIDES.length - 1, i + 1))} />
+      <ShareBar leafNo={data.leafNo} donorMessage={donorMessage} onNext={() => setIdx((i) => Math.min(SLIDES.length - 1, i + 1))} />
     </div>
   );
 }
 
-function ShareBar({ leafNo, onNext }) {
-  const shareText = `I just added tile #${leafNo} to Aaravi's Hope Mosaic 🌱 Join me — ₹1 is enough.`;
+function ShareBar({ leafNo, donorMessage, onNext }) {
+  // If the guardian left a note, lead the share with it — it dramatically increases engagement.
+  const shareText = donorMessage
+    ? `"${donorMessage}" — I just added tile #${leafNo} to Aaravi's Hope Mosaic 🌱 Join me — ₹1 is enough.`
+    : `I just added tile #${leafNo} to Aaravi's Hope Mosaic 🌱 Join me — ₹1 is enough.`;
   const shareUrl = "https://ekrupeeapp.in/aaravi";
   const fullText = `${shareText} ${shareUrl}`;
 

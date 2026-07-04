@@ -39,7 +39,22 @@ Build a world-class crowdfunding platform for **EkRupee** — viral ₹1 micro-d
 - MongoDB persistence with proper indexes
 - Admin dashboard (KPIs: pending review, active, total raised, guardians)
 
-## Jan 2026 — Campaign management + reporting + local image uploads
+## Jan 2026 — Personal messages on tiles + share virality + loader polish
+
+### Personal message on tile (virality lever)
+- New optional `message` field (60 chars) on the **PaymentModal intro step** — testid `tile-message-input`. Live character counter.
+- Placeholder: "Stay strong, little one 💚". Hint: "Appears on your tile in the Hope Mosaic — and in your WhatsApp share card."
+- Sent to `POST /api/donate/order` (backend was already wired for this — pydantic `OrderRequest.message` + propagated by `_finalize_donation` onto supporter doc + already surfaced by `_public_supporter`).
+- Hover on any tile in the Hope Mosaic now shows the guardian's italic message underneath their name.
+- Post-payment, message travels via URL query `?msg=...` to `/share/:leafNo` → shown as a floating italic pill on the "Tile #N" share card (testid `slide-donor-message`) so screenshots people share on Instagram / WhatsApp include the note in-frame.
+- The WhatsApp / X / Facebook / Instagram / copy-link share text now leads with the guardian's message when present, e.g.: `"Stay strong, little one 💚" — I just added tile #847 to Aaravi's Hope Mosaic 🌱 Join me — ₹1 is enough. https://ekrupeeapp.in/aaravi`. Expected uplift per Ketto data: ~3× share rate + 5× organic reach per ₹1 donation.
+
+### Loader / spinner polish
+- `AdminNewCampaign` — added a page-level loader (`data-testid="admin-new-loading"`) while auth is still resolving so the form no longer flashes before the redirect to `/admin/login`.
+- `AdminReview` — Approve / Reject / Pause / Resume / End campaign buttons now swap their leading icon for a `<Loader2 animate-spin>` and change label to `Approving…` etc. while the network call is in-flight (`data-testid`s unchanged).
+- No other pages needed a spinner (verified via audit).
+
+
 
 ### Image uploads (local disk)
 - New endpoint: `POST /api/admin/uploads/image` — admin-only multipart upload

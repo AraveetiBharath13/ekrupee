@@ -18,12 +18,14 @@ import { formatNumber } from "../lib/utils";
 export default function PaymentModal({ open, amount, campaign, onClose, onComplete }) {
   const [step, setStep] = useState("intro"); // intro | processing | name
   const [donorName, setDonorName] = useState("");
+  const [message, setMessage] = useState("");
   const [verifyResult, setVerifyResult] = useState(null);
 
   useEffect(() => {
     if (!open) return;
     setStep("intro");
     setDonorName("");
+    setMessage("");
     setVerifyResult(null);
   }, [open]);
 
@@ -34,7 +36,12 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
     }
     setStep("processing");
     try {
-      const order = await api.createOrder({ campaign_id: campaign.id, amount });
+      const trimmedMsg = message.trim().slice(0, 60);
+      const order = await api.createOrder({
+        campaign_id: campaign.id,
+        amount,
+        message: trimmedMsg || undefined,
+      });
 
       const options = {
         key: order.razorpay_key_id || RAZORPAY_KEY_ID,
@@ -107,7 +114,11 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
 
   function finishAndShare() {
     if (verifyResult) {
-      onComplete({ ...verifyResult, name: donorName.trim() || "Anonymous Guardian" });
+      onComplete({
+        ...verifyResult,
+        name: donorName.trim() || "Anonymous Guardian",
+        message: message.trim().slice(0, 60),
+      });
     }
   }
 
@@ -172,6 +183,31 @@ export default function PaymentModal({ open, amount, campaign, onClose, onComple
                 <div className="text-xs text-brand-green-ink leading-snug">
                   <span className="font-semibold">We won't spam you.</span>{" "}
                   No emails, no calls, no marketing — ever. Your details stay private.
+                </div>
+              </div>
+
+              <div className="mb-5" data-testid="tile-message-wrap">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="tile-message" className="text-xs font-semibold text-ink-500">
+                    Leave a note on your tile{" "}
+                    <span className="text-ink-300 font-normal">· optional</span>
+                  </label>
+                  <span className={`text-[10px] tabular-nums ${message.length > 55 ? "text-coral" : "text-ink-300"}`}>
+                    {message.length}/60
+                  </span>
+                </div>
+                <textarea
+                  id="tile-message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value.slice(0, 60))}
+                  placeholder="Stay strong, little one 💚"
+                  rows={2}
+                  maxLength={60}
+                  className="w-full px-3.5 py-2.5 rounded-2xl border-2 border-ink-100 focus:border-brand-green focus:outline-none text-sm bg-white resize-none"
+                  data-testid="tile-message-input"
+                />
+                <div className="mt-1 text-[10px] text-ink-400 leading-snug">
+                  Appears on your tile in the Hope Mosaic — and in your WhatsApp share card.
                 </div>
               </div>
 

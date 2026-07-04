@@ -39,6 +39,16 @@ export default function AdminNewCampaign() {
     if (user === false) navigate("/admin/login", { replace: true });
   }, [user, navigate]);
 
+  // Auth is being resolved — show a page-level loader so the form doesn't flash
+  if (user === null) {
+    return (
+      <div className="min-h-screen bg-ink-50 flex items-center justify-center" data-testid="admin-new-loading">
+        <Loader2 className="h-6 w-6 text-brand-green animate-spin" />
+      </div>
+    );
+  }
+  if (user === false) return null; // redirect in-flight
+
   function upd(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
   }

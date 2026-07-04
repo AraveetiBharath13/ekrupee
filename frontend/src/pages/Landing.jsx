@@ -41,7 +41,8 @@ export default function Landing() {
     setModalAmount(null);
     toast.success(`Tile #${res.leaf_number} added!`);
     refreshAll();
-    navigate(`/share/${res.leaf_number}`);
+    const qs = res.message ? `?msg=${encodeURIComponent(res.message)}` : "";
+    navigate(`/share/${res.leaf_number}${qs}`);
   }
 
   if (!campaign) {

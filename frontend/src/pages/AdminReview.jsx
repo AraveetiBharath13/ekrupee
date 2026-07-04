@@ -211,7 +211,8 @@ export default function AdminReview() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" onClick={() => review("approve")} disabled={submitting} data-testid="approve-btn">
-                <Check className="h-4 w-4" /> Approve & publish
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                {submitting ? "Approving…" : "Approve & publish"}
               </Button>
               <Button
                 size="lg"
@@ -237,20 +238,20 @@ export default function AdminReview() {
               {isActive && (
                 <>
                   <Button size="lg" variant="ghost" onClick={() => lifecycle("pause")} disabled={busy} data-testid="pause-btn">
-                    <Pause className="h-4 w-4" /> Pause
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Pause className="h-4 w-4" />} Pause
                   </Button>
                   <Button size="lg" onClick={() => lifecycle("end")} disabled={busy} className="bg-red-600 hover:bg-red-700" data-testid="end-btn">
-                    <StopCircle className="h-4 w-4" /> End campaign
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <StopCircle className="h-4 w-4" />} End campaign
                   </Button>
                 </>
               )}
               {isPaused && (
                 <>
                   <Button size="lg" onClick={() => lifecycle("resume")} disabled={busy} data-testid="resume-btn">
-                    <Play className="h-4 w-4" /> Resume
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />} Resume
                   </Button>
                   <Button size="lg" variant="ghost" onClick={() => lifecycle("end")} disabled={busy} className="border-red-200 text-red-600 hover:bg-red-50" data-testid="end-btn">
-                    <StopCircle className="h-4 w-4" /> End campaign
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <StopCircle className="h-4 w-4" />} End campaign
                   </Button>
                 </>
               )}
